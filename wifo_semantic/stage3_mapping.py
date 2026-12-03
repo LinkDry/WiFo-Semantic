@@ -3,6 +3,12 @@
 import numpy as np
 
 
+def random_priority(channels, seed):
+    if channels < 1:
+        raise ValueError("channel count must be positive")
+    return np.random.default_rng(seed).permutation(channels)
+
+
 def pairing(count, seed):
     """Derange exactly the same trajectory pool without changing its composition."""
     if count < 2:

@@ -8,10 +8,13 @@
 - [原生 QuaDRiGa MISO 与合成 MIMO 诊断报告](results/stage1-overnight/overnight_report.md)
 - [Cityscapes × SoM-MIMO C48 正式报告](results/stage2/stage2_report.md) · [逐条件 CSV](results/stage2/02_fixed_link_cityscapes.csv) · [正式曲线](results/stage2/02_fixed_link_curves.png)
 - [阶段 3.1：跨配对复现与零训练映射报告](results/stage3/stage3_step1_report.md) · [逐条件 CSV](results/stage3/evaluations.csv) · [映射曲线](results/stage3/mapping_delta.png)
+- [阶段 3.2：随机优先级对照与轻量微调报告](results/stage3-step2/stage3_step2_report.md) · [曲线](results/stage3-step2/priority_and_alignment.png)
 
 阶段 2 在 D5/D17 的 8 个配对条件中，WiFo Base 相对 AR(4) 均降低了 BER 和潜变量 MSE，并提高了 Mask AP/AP50；平均 Mask AP 提高 1.46 点。该结果仅对应当前固定图像–轨迹配对的单流回放，不外推到多流 MIMO 或实时传输。
 
 阶段 3.1 的两组新绑定中，WiFo 相对 AR(4) 的 Mask AP 优势在 4/4 个代表性比较中复现。FPN 重构敏感度映射在原配对的 8/8 个条件提高 Mask AP，平均提升 1.60 点；尚未验证该映射能否在新配对上复现。
+
+阶段 3.2 将上述 +1.60 点拆为随机重排的 +1.11 点与 FPN 排序相对随机的 +0.49 点。轻量微调满足显存预算、降低特征 MSE，但相对零训练 FPN 映射的平均 Mask AP 下降 0.12 点，因而不替换零训练主方法。
 
 `results/` 是文档与汇总结果的发布快照；原始数据、标注、权重、上游源码、潜变量缓存与完整运行日志不随仓库分发。复现所需的上游仓库版本与权重哈希见 [阶段记录](progress.md) 和各结果目录。
 
@@ -90,3 +93,20 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
 ```
 
 `runs/stage3/evaluations.csv` 逐组合落盘；使用相同清单再次运行可续跑未完成组合。结果报告为 `runs/stage3/stage3_step1_report.md`，包含正式配对与映射结果、预算、校准清单及后续微调建议。
+
+## 阶段 3.2：随机映射对照与轻量信道对齐
+
+复用阶段二、三的本地产物，先评估 3 种固定随机通道优先级，再进行全分辨率 BF16 显存冒烟及小规模训练。`--train-csi-root` 是 D1 和 D5 的本地官方 `dataset4train` 目录，与 `--data-root` 的官方测试目录不同。
+
+```powershell
+$stage2Python = 'runs\stage2\venv\Scripts\python.exe'
+$checkpoint = '<本地 SoM_MIMO_C48.pth>'
+$testCSI = '<QuaDRiGa 测试集目录>'
+$trainCSI = '<QuaDRiGa dataset4train 目录>'
+$wifo = '<本地 WiFo v1 源码目录>'
+& $stage2Python -m wifo_semantic.stage3_step1 --random-control --checkpoint $checkpoint --data-root $testCSI --wifo-root $wifo
+& $stage2Python -m wifo_semantic.stage3_train --checkpoint $checkpoint --data-root $testCSI --train-csi-root $trainCSI --wifo-root $wifo
+& $stage2Python -m wifo_semantic.stage3_step2_report
+```
+
+微调仅优化 CA-MCE/CA-MCD 的残差参数，使用真实预测误差驱动的硬数字链路和冻结 FPN 蒸馏。阶段 3.1 的敏感度映射固定不变。图像按城市隔离；D17 不参与训练和选模。运行输出和适配器权重留在 `runs/`；仅将汇总表、配置、报告与曲线发布到 `results/`。

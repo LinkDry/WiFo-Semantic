@@ -1,0 +1,6 @@
+{
+  "selected_epoch": 3,
+  "dev_objective": 0.044352734736094135,
+  "identity_dev_objective": 0.046799582538824325,
+  "criterion": "relative FPN MSE + 0.1 latent MSE + 0.025 TX deviation"
+}

@@ -13,12 +13,13 @@ import numpy as np
 from .overnight import DATASETS, write_csv
 from .stage2_link import DELAYS, PILOTS, budget, channels, evaluate_case, load_som, predictions, reconstruct_pyramid, source_encoding
 from .stage2_vision import cityscapes_records
-from .stage3_mapping import PriorityMapping, pairing
+from .stage3_mapping import PriorityMapping, pairing, random_priority
 from .wifo import FrozenWiFo
 
 
 NEW_SEEDS = (20261204, 20261205)
 CALIBRATION_SEED = 20261206
+RANDOM_PRIORITY_SEEDS = (71, 83, 109)
 REPRESENTATIVE = (("D17", 10, 6), ("D5", 15, 6))
 SUMMARY_FIELDS = ("ap", "ap50", "feature_mse", "ber")
 BUDGET_FIELDS = ("payload_bits", "padding_bits", "quantizer_side_bits", "data_re", "assumed_history_pilot_re_per_image")
@@ -138,6 +139,9 @@ def run(args):
                   original_seed=stage2_config["seed"], pairing_seeds=list(NEW_SEEDS), calibration_images=probe_names,
                   permutations={str(seed): pairing(len(records), seed).tolist() for seed in NEW_SEEDS},
                   device=torch.cuda.get_device_name(0), torch=torch.__version__, allocation_limit_mib=cap/2**20)
+    if args.random_control:
+        config["random_channel_order"] = {str(seed): random_priority(latents.shape[1], seed).tolist()
+                                          for seed in RANDOM_PRIORITY_SEEDS}
     config_file = args.output / "run_config.json"
     if config_file.exists():
         existing = read_json(config_file)
@@ -186,6 +190,14 @@ def run(args):
         return row
 
     original_seed = stage2_config["seed"]
+    if args.random_control:
+        for seed in RANDOM_PRIORITY_SEEDS:
+            mapper = PriorityMapping(config["random_channel_order"][str(seed)])
+            for dataset in ("D5", "D17"):
+                for pilot in PILOTS:
+                    for delay in DELAYS:
+                        evaluate("random", dataset, pilot, delay, f"Random-{seed}", original_seed, mapper)
+        return
     dataset, pilot, delay = REPRESENTATIVE[0]
     check = evaluate("replay", dataset, pilot, delay, "WiFo", original_seed)
     original = baseline[(dataset, pilot, delay, "WiFo")]
@@ -224,7 +236,10 @@ def main():
     parser.add_argument("--detectron2", type=Path, default=stage2 / "upstream/detectron2")
     parser.add_argument("--som", type=Path, default=stage2 / "upstream/SoM-MIMO")
     parser.add_argument("--calibration-count", type=int, default=12, choices=range(1, 21), metavar="1–20")
+    parser.add_argument("--random-control", action="store_true", help="run three random channel priorities instead of Stage 3.1")
     args = parser.parse_args()
+    if args.random_control and args.output == Path("runs/stage3"):
+        args.output = Path("runs/stage3-random")
     args.output.mkdir(parents=True, exist_ok=True)
     run(args)
 

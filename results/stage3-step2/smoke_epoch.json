@@ -1,0 +1,13 @@
+{
+  "epoch": 0,
+  "split": "train",
+  "images": 24,
+  "updates": 6,
+  "objective": 0.030821228507193155,
+  "relative_fpn_mse": 0.021269296197109117,
+  "latent_mse": 0.09551845861036175,
+  "seconds": 20.360639999998966,
+  "peak_allocated_mib": 1721.53369140625,
+  "peak_reserved_mib": 1866.0,
+  "device_sample_peak_mib": 3157.75
+}

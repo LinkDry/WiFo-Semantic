@@ -3,10 +3,16 @@ import unittest
 import numpy as np
 
 from wifo_semantic.stage2_baseband import link, quantize
-from wifo_semantic.stage3_mapping import PriorityMapping, pairing
+from wifo_semantic.stage3_mapping import PriorityMapping, pairing, random_priority
 
 
 class MappingTests(unittest.TestCase):
+    def test_random_priority_is_reproducible_and_unique(self):
+        first = random_priority(48, 71)
+        np.testing.assert_array_equal(first, random_priority(48, 71))
+        self.assertFalse(np.array_equal(first, random_priority(48, 83)))
+        np.testing.assert_array_equal(np.sort(first), np.arange(48))
+
     def test_bijection_and_budget_with_padding(self):
         features = np.linspace(-1, 1, 15, dtype=np.float32).reshape(1, -1)
         forecast = np.array([1, 3, 4, 2, 8, 5], np.complex64).reshape(1, 6, 1)

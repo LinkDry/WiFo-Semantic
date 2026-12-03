@@ -175,7 +175,7 @@ def prepare_latents(cfg, model, records, output):
     return np.load(path, mmap_mode="r", allow_pickle=False)
 
 
-def evaluate_case(cfg, model, records, root, actual=None, forecast=None, *, latents=None, mapping=None):
+def evaluate_case(cfg, model, records, root, actual=None, forecast=None, *, latents=None, mapping=None, alignment=None):
     from types import SimpleNamespace
     import torch
     from detectron2.data import DatasetMapper, MetadataCatalog
@@ -184,6 +184,11 @@ def evaluate_case(cfg, model, records, root, actual=None, forecast=None, *, late
     name = "wifo_stage2_fixed_quant_val"
     MetadataCatalog.get(name).set(thing_classes=list(CITYSCAPES_CLASSES), gt_dir=str(root / "gtFine" / "val"))
     mapper = DatasetMapper(cfg, is_train=False) if latents is None else None
+    if alignment is not None:
+        from .stage3_adapter import snr_tokens
+
+        if actual is None or latents is None:
+            raise ValueError("alignment requires cached latents and paired prediction/true CSI")
     evaluator = CityscapesInstanceEvaluator(name) if latents is None else None
     if evaluator is not None:
         evaluator.reset()
@@ -213,13 +218,23 @@ def evaluate_case(cfg, model, records, root, actual=None, forecast=None, *, late
                     received = quantize(values)[1]
                 else:
                     noise = noise_for_image(index, values.shape[1], actual.shape[1])
-                    output = link(values, actual[index:index+1], forecast[index:index+1], noise, mapping=mapping)
+                    predicted = forecast[index:index+1]
+                    if alignment is None:
+                        sent = values
+                    else:
+                        tokens = snr_tokens(predicted, image.tensor.device)
+                        frozen = torch.tensor(values.reshape(shape), device=image.tensor.device)
+                        sent = alignment.encode(frozen, tokens).flatten(1).cpu().numpy()
+                    output = link(sent, actual[index:index+1], predicted, noise, mapping=mapping)
                     received = output.received
                     errors += output.bit_errors
                     payload += output.payload_bits
                     padding += output.padding_bits
                     side += output.side_bits
                     data_re += output.data_re
+                    if alignment is not None:
+                        demodulated = torch.as_tensor(received.reshape(shape), device=image.tensor.device)
+                        received = alignment.decode(demodulated, tokens).flatten(1).cpu().numpy()
                 sse += np.square(received - values, dtype=np.float64).sum()
                 feature_count += values.size
                 masks = receive_masks(model, inputs, (image, reference, std, shape), received)
