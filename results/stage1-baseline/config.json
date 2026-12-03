@@ -1,0 +1,45 @@
+{
+  "arguments": {
+    "seed": 20261202,
+    "speeds": [
+      30,
+      90,
+      150
+    ],
+    "delays": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "trajectories": 256,
+    "symbols": 24,
+    "history": 16,
+    "nr": 4,
+    "nt": 4,
+    "carriers": 32,
+    "snr_db": 15,
+    "pilot_snr_db": 20,
+    "tx_power": 1,
+    "ar_order": 4,
+    "ar_ridge": 0.001,
+    "device": "cpu",
+    "wifo_batch_size": 32,
+    "no_plot": false
+  },
+  "geometry": {
+    "nr": 4,
+    "nt": 4,
+    "carriers": 32,
+    "paths": 12,
+    "carrier_hz": 5900000000.0,
+    "spacing_hz": 120000.0,
+    "snapshot_s": 0.0005,
+    "max_delay_s": 1e-06,
+    "delay_decay_s": 3e-07
+  },
+  "python": "3.11.9",
+  "numpy": "2.4.6",
+  "wifo": null
+}

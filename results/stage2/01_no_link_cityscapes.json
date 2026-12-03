@@ -1,0 +1,21 @@
+{
+  "mode": "cityscapes_fine_val",
+  "images": 500,
+  "ap": 36.48087217474207,
+  "ap50": 62.218948645577065,
+  "evaluation_s": 507.5590358000045,
+  "model_init_and_load_s": 0.43657259999599773,
+  "model": "Mask R-CNN R50-FPN; Cityscapes",
+  "checkpoint_sha256": "a0b2d2c517844a62a93d1844b7229a5d7661d3c59ec8b0ea526e436bf008563c",
+  "torch": "2.14.0+cu130",
+  "torchvision": "0.29.0+cu130",
+  "numpy": "2.3.5",
+  "device": "NVIDIA GeForce RTX 5060 Ti",
+  "batch_size": 1,
+  "input_height": 1024,
+  "input_width": 2048,
+  "torch_allocator_cap_mib": 10240.0,
+  "device_capacity_mib": 16283.75,
+  "peak_allocated_mib": 2604.76171875,
+  "peak_reserved_mib": 6184.0
+}

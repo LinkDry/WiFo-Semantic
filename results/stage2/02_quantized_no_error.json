@@ -1,0 +1,15 @@
+{
+  "images": 500,
+  "ap": 32.67115147787759,
+  "ap50": 57.99155409626366,
+  "feature_mse": 0.0011812857000235535,
+  "ber": 0.0,
+  "payload_bits": 0,
+  "padding_bits": 0,
+  "quantizer_side_bits": 0,
+  "data_re": 0,
+  "seconds": 974.6690090000047,
+  "seconds_model_and_link_per_image": 0.8298609802002611,
+  "peak_allocated_mib": 2927.46533203125,
+  "peak_reserved_mib": 6094.0
+}

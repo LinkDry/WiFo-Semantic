@@ -1,0 +1,13 @@
+{
+  "mode": "random_weight_structure_smoke_only",
+  "latent_shape": [
+    1,
+    48,
+    64,
+    128
+  ],
+  "seconds": 10.151803800006746,
+  "peak_reserved_mib": 4124.0,
+  "ap": null,
+  "ap50": null
+}

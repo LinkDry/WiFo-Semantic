@@ -1,0 +1,15 @@
+{
+  "mode": "official_csi_synthetic_latents",
+  "seed": 20261203,
+  "latent_shape": [
+    48,
+    64,
+    128
+  ],
+  "vectors": 32,
+  "perfect_quantizer_mse": 0.0014594944225080977,
+  "seconds": 58.92762299999595,
+  "peak_reserved_mib": 280.0,
+  "ap": null,
+  "ap50": null
+}

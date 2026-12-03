@@ -1,0 +1,14 @@
+__pycache__/
+.venv/
+.cache/
+runs/
+.env
+.env.*
+*.pth
+*.pt
+*.pkl
+*.ckpt
+*.safetensors
+*.mat
+*.npy
+*.npz

@@ -1,0 +1,200 @@
+{
+  "seed": 20261203,
+  "data_snr": 15,
+  "pilot_snrs": [
+    10,
+    15,
+    20
+  ],
+  "symbols": 12,
+  "datasets": {
+    "D1": {
+      "carrier_hz": 1500000000.0,
+      "spacing_hz": 90000.0,
+      "snapshot_s": 0.001,
+      "history": 12,
+      "nt": 4,
+      "carriers": 128,
+      "scenario": "UMi NLoS",
+      "speed": "3–50",
+      "tx_vertical": 1
+    },
+    "D5": {
+      "carrier_hz": 2500000000.0,
+      "spacing_hz": 180000.0,
+      "snapshot_s": 0.0005,
+      "history": 12,
+      "nt": 4,
+      "carriers": 64,
+      "scenario": "RMa NLoS",
+      "speed": "120–300",
+      "tx_vertical": 2
+    },
+    "D17": {
+      "carrier_hz": 3500000000.0,
+      "spacing_hz": 180000.0,
+      "snapshot_s": 0.0005,
+      "history": 8,
+      "nt": 32,
+      "carriers": 32,
+      "scenario": "UMa NLoS / unseen frequency",
+      "speed": "30–100",
+      "tx_vertical": 4
+    }
+  },
+  "synthetic": [
+    {
+      "scenario": "original",
+      "geometry": {
+        "nr": 4,
+        "nt": 4,
+        "carriers": 32,
+        "paths": 12,
+        "carrier_hz": 5900000000.0,
+        "spacing_hz": 120000.0,
+        "snapshot_s": 0.0005,
+        "max_delay_s": 1e-06,
+        "delay_decay_s": 3e-07,
+        "tx_vertical": 1
+      },
+      "history": 16,
+      "speed_kmh": 30,
+      "speed_profile_kmh": null
+    },
+    {
+      "scenario": "original",
+      "geometry": {
+        "nr": 4,
+        "nt": 4,
+        "carriers": 32,
+        "paths": 12,
+        "carrier_hz": 5900000000.0,
+        "spacing_hz": 120000.0,
+        "snapshot_s": 0.0005,
+        "max_delay_s": 1e-06,
+        "delay_decay_s": 3e-07,
+        "tx_vertical": 1
+      },
+      "history": 16,
+      "speed_kmh": 90,
+      "speed_profile_kmh": null
+    },
+    {
+      "scenario": "original",
+      "geometry": {
+        "nr": 4,
+        "nt": 4,
+        "carriers": 32,
+        "paths": 12,
+        "carrier_hz": 5900000000.0,
+        "spacing_hz": 120000.0,
+        "snapshot_s": 0.0005,
+        "max_delay_s": 1e-06,
+        "delay_decay_s": 3e-07,
+        "tx_vertical": 1
+      },
+      "history": 16,
+      "speed_kmh": 150,
+      "speed_profile_kmh": null
+    },
+    {
+      "scenario": "D1_grid",
+      "geometry": {
+        "nr": 4,
+        "nt": 4,
+        "carriers": 128,
+        "paths": 12,
+        "carrier_hz": 1500000000.0,
+        "spacing_hz": 90000.0,
+        "snapshot_s": 0.001,
+        "max_delay_s": 1e-06,
+        "delay_decay_s": 3e-07,
+        "tx_vertical": 1
+      },
+      "history": 12,
+      "speed_kmh": 30,
+      "speed_profile_kmh": null
+    },
+    {
+      "scenario": "D5_grid",
+      "geometry": {
+        "nr": 4,
+        "nt": 4,
+        "carriers": 64,
+        "paths": 12,
+        "carrier_hz": 2500000000.0,
+        "spacing_hz": 180000.0,
+        "snapshot_s": 0.0005,
+        "max_delay_s": 1e-06,
+        "delay_decay_s": 3e-07,
+        "tx_vertical": 2
+      },
+      "history": 12,
+      "speed_kmh": 150,
+      "speed_profile_kmh": null
+    },
+    {
+      "scenario": "D5_transition",
+      "geometry": {
+        "nr": 4,
+        "nt": 4,
+        "carriers": 64,
+        "paths": 12,
+        "carrier_hz": 2500000000.0,
+        "spacing_hz": 180000.0,
+        "snapshot_s": 0.0005,
+        "max_delay_s": 1e-06,
+        "delay_decay_s": 3e-07,
+        "tx_vertical": 2
+      },
+      "history": 12,
+      "speed_kmh": 150,
+      "speed_profile_kmh": [
+        30.0,
+        30.0,
+        30.0,
+        30.0,
+        30.0,
+        30.0,
+        30.0,
+        47.14285714285714,
+        64.28571428571428,
+        81.42857142857143,
+        98.57142857142857,
+        115.71428571428571,
+        132.85714285714286,
+        150.0,
+        150.0,
+        150.0,
+        150.0,
+        150.0,
+        150.0,
+        150.0,
+        150.0,
+        150.0,
+        150.0,
+        150.0
+      ]
+    }
+  ],
+  "official_samples": 1000,
+  "synthetic_samples": 512,
+  "batch_size": 16,
+  "input_root": "<QuaDRiGa test dataset root>",
+  "source_root": "<local WiFo v1 checkout>",
+  "checkpoint_sha256": "5681e6dfbe3ebd358b01510f476b18a25a6616dcb5b88a31595b288aeba22fce",
+  "source_sha256": {
+    "model.py": "86e70a73b923e4116b7225bac6ae4e38e0433ef06aad04c1ae47ae3775c7ca49",
+    "Embed.py": "684d8ae9fa16a69183ee2e7046b73e120fc9caf8f3a19004841565700289075b",
+    "mask_strategy.py": "f9e9733d57faf9ccde53b94f10b3ae0b3c82980c7b9914496bd5dba50c418097"
+  },
+  "torch": "2.14.0+cu130",
+  "numpy": "2.4.6",
+  "python": "3.11.9",
+  "memory_reserved_MiB": 286.0,
+  "seconds": {
+    "native": 67.29447210000217,
+    "synthetic": 224.93224270000064,
+    "calibration": 0.3322431999986293
+  }
+}

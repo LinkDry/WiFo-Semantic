@@ -1,0 +1,64 @@
+{
+  "arguments": {
+    "seed": 20261202,
+    "speeds": [
+      30,
+      90,
+      150
+    ],
+    "delays": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "trajectories": 256,
+    "symbols": 24,
+    "history": 16,
+    "nr": 4,
+    "nt": 4,
+    "carriers": 32,
+    "snr_db": 15,
+    "pilot_snr_db": 20,
+    "tx_power": 1,
+    "ar_order": 4,
+    "ar_ridge": 0.001,
+    "device": "cuda",
+    "wifo_batch_size": 32,
+    "no_plot": false
+  },
+  "geometry": {
+    "nr": 4,
+    "nt": 4,
+    "carriers": 32,
+    "paths": 12,
+    "carrier_hz": 5900000000.0,
+    "spacing_hz": 120000.0,
+    "snapshot_s": 0.0005,
+    "max_delay_s": 1e-06,
+    "delay_decay_s": 3e-07
+  },
+  "python": "3.11.9",
+  "numpy": "2.4.6",
+  "wifo": {
+    "checkpoint_sha256": "5681e6dfbe3ebd358b01510f476b18a25a6616dcb5b88a31595b288aeba22fce",
+    "source_sha256": {
+      "model.py": "86e70a73b923e4116b7225bac6ae4e38e0433ef06aad04c1ae47ae3775c7ca49",
+      "Embed.py": "684d8ae9fa16a69183ee2e7046b73e120fc9caf8f3a19004841565700289075b",
+      "mask_strategy.py": "f9e9733d57faf9ccde53b94f10b3ae0b3c82980c7b9914496bd5dba50c418097"
+    },
+    "torch": "2.14.0+cu130",
+    "device": "cuda",
+    "batch_size": 32,
+    "ignored_checkpoint_keys": [
+      "decoder_pred_dual.0.bias",
+      "decoder_pred_dual.0.weight",
+      "decoder_pred_dual.2.bias",
+      "decoder_pred_dual.2.weight"
+    ],
+    "architecture": "WiFo v1 Base SinCos_3D",
+    "history_normalization": "per-Rx I/Q RMS",
+    "forecast_mask": "temporal last half; absolute I/Q reconstructed on original scale"
+  }
+}
