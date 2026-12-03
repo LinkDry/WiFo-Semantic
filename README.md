@@ -7,8 +7,11 @@
 - [初始合成 MIMO 物理层](results/stage1-baseline/metrics.csv) · [接入 WiFo 后的指标与图](results/stage1-wifo/)
 - [原生 QuaDRiGa MISO 与合成 MIMO 诊断报告](results/stage1-overnight/overnight_report.md)
 - [Cityscapes × SoM-MIMO C48 正式报告](results/stage2/stage2_report.md) · [逐条件 CSV](results/stage2/02_fixed_link_cityscapes.csv) · [正式曲线](results/stage2/02_fixed_link_curves.png)
+- [阶段 3.1：跨配对复现与零训练映射报告](results/stage3/stage3_step1_report.md) · [逐条件 CSV](results/stage3/evaluations.csv) · [映射曲线](results/stage3/mapping_delta.png)
 
 阶段 2 在 D5/D17 的 8 个配对条件中，WiFo Base 相对 AR(4) 均降低了 BER 和潜变量 MSE，并提高了 Mask AP/AP50；平均 Mask AP 提高 1.46 点。该结果仅对应当前固定图像–轨迹配对的单流回放，不外推到多流 MIMO 或实时传输。
+
+阶段 3.1 的两组新绑定中，WiFo 相对 AR(4) 的 Mask AP 优势在 4/4 个代表性比较中复现。FPN 重构敏感度映射在原配对的 8/8 个条件提高 Mask AP，平均提升 1.60 点；尚未验证该映射能否在新配对上复现。
 
 `results/` 是文档与汇总结果的发布快照；原始数据、标注、权重、上游源码、潜变量缓存与完整运行日志不随仓库分发。复现所需的上游仓库版本与权重哈希见 [阶段记录](progress.md) 和各结果目录。
 
@@ -77,3 +80,13 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
 正式运行产出报告 `runs/stage2/stage2_report.md`。`--preflight-baseband` 不需要 C48，使用相同官方 CSI 但传输合成特征，只验证基带并产生独立的结果表，不生成 AP。
 
 已有正式结果时，`--resume` 检查 C48 哈希、随机种子和图像–轨迹配对后仅补跑缺失组合，不重跑无链路或已保存的无误码对照。可同时用 `--reuse-latents --verify-cached-control` 在项目内缓存发射特征，并在正式续跑前验证全 500 张的缓存评分与原无误码对照一致；不要并发运行两个写同一输出目录的评估进程。
+
+## 阶段 3.1：配对复现与零训练映射
+
+在同一个 Cityscapes 根目录下提供 `leftImg8bit/train` 和阶段二验证入口。复用阶段二的正式 CSV、配对清单及验证过的 `02_tx_latents.npy`，对两组新配对做复现；通道排序只使用 `train` 图像，不需要训练标注。执行时不更新任何模型权重：
+
+```powershell
+& 'runs\stage2\venv\Scripts\python.exe' -m wifo_semantic.stage3_step1 --checkpoint '<本地 SoM_MIMO_C48.pth>' --data-root '<QuaDRiGa 测试集目录>' --wifo-root '<本地 WiFo v1 源码目录>'
+```
+
+`runs/stage3/evaluations.csv` 逐组合落盘；使用相同清单再次运行可续跑未完成组合。结果报告为 `runs/stage3/stage3_step1_report.md`，包含正式配对与映射结果、预算、校准清单及后续微调建议。

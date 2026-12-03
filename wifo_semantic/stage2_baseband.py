@@ -58,7 +58,7 @@ class LinkOutput:
     data_re: int
 
 
-def link(features, actual, predicted, noise):
+def link(features, actual, predicted, noise, *, mapping=None):
     """Use a matched transmit vector, no future-phase compensation at the receiver."""
     codes, _, quantizer = quantize(features)
     batch, feature_count = codes.shape
@@ -74,14 +74,20 @@ def link(features, actual, predicted, noise):
     fallback[..., 0] = 1
     precoder = np.where(magnitude > 0, precoder, fallback)
     effective = (actual * precoder).sum(axis=-1)
-    pairs = ((codes[:, :, None] >> np.array([0, 2], dtype=np.uint8)) & 3).reshape(batch, -1)
-    used = pairs.shape[-1]
-    pairs = np.pad(pairs, ((0, 0), (0, blocks * tones - used)))
+    used = feature_count * (BITS // 2)
+    if mapping is None:
+        pairs = ((codes[:, :, None] >> np.array([0, 2], dtype=np.uint8)) & 3).reshape(batch, -1)
+        pairs = np.pad(pairs, ((0, 0), (0, blocks * tones - used))).reshape(batch, blocks, tones)
+    else:
+        pairs, plan = mapping.pack(codes, predicted, blocks)
     lookup = np.array([1 + 1j, -1 + 1j, 1 - 1j, -1 - 1j], dtype=np.complex64) / np.float32(np.sqrt(2))
-    symbols = lookup[pairs].reshape(batch, blocks, tones)
+    symbols = lookup[pairs]
     received = symbols * effective[:, None, :] + noise
     decoded_pairs = ((received.real < 0).astype(np.uint8) | ((received.imag < 0).astype(np.uint8) << 1))
-    decoded_pairs = decoded_pairs.reshape(batch, -1)[:, :used].reshape(batch, feature_count, 2)
-    decoded = decoded_pairs[..., 0] | (decoded_pairs[..., 1] << 2)
+    if mapping is None:
+        decoded_pairs = decoded_pairs.reshape(batch, -1)[:, :used].reshape(batch, feature_count, 2)
+        decoded = decoded_pairs[..., 0] | (decoded_pairs[..., 1] << 2)
+    else:
+        decoded = mapping.unpack(decoded_pairs, plan)
     return LinkOutput(quantizer.decode(decoded), int(POP4[decoded ^ codes].sum()), codes.size * BITS,
                       batch * (blocks * tones - used) * 2, batch * SIDEBITS_PER_IMAGE, batch * blocks * tones)

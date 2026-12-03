@@ -66,14 +66,17 @@ def source_encoding(model, inputs):
     return images, reference, std, features
 
 
+def reconstruct_pyramid(model, features, reference, std):
+    backbone = model.backbone
+    return backbone.decoder(backbone.diversity_decoder(backbone.decompress(features), reference, std))
+
+
 def receive_masks(model, inputs, rx_context, received):
     import torch
 
     images, reference, std, shape = rx_context
-    backbone = model.backbone
     recovered = torch.from_numpy(received.reshape(shape)).to(images.tensor.device)
-    expanded = backbone.decompress(recovered)
-    restored = backbone.decoder(backbone.diversity_decoder(expanded, reference, std))
+    restored = reconstruct_pyramid(model, recovered, reference, std)
     proposals, _ = model.proposal_generator(images, restored, None)
     results, _ = model.roi_heads(images, restored, proposals, None)
     return model._postprocess(results, inputs, images.image_sizes)
@@ -172,7 +175,7 @@ def prepare_latents(cfg, model, records, output):
     return np.load(path, mmap_mode="r", allow_pickle=False)
 
 
-def evaluate_case(cfg, model, records, root, actual=None, forecast=None, *, latents=None):
+def evaluate_case(cfg, model, records, root, actual=None, forecast=None, *, latents=None, mapping=None):
     from types import SimpleNamespace
     import torch
     from detectron2.data import DatasetMapper, MetadataCatalog
@@ -210,7 +213,7 @@ def evaluate_case(cfg, model, records, root, actual=None, forecast=None, *, late
                     received = quantize(values)[1]
                 else:
                     noise = noise_for_image(index, values.shape[1], actual.shape[1])
-                    output = link(values, actual[index:index+1], forecast[index:index+1], noise)
+                    output = link(values, actual[index:index+1], forecast[index:index+1], noise, mapping=mapping)
                     received = output.received
                     errors += output.bit_errors
                     payload += output.payload_bits

@@ -1,0 +1,6 @@
+# Stage 3.1: zero-training mapping and pairing replication
+
+1. Verify stage-2 latent cache, C48 hash, 500 validation image order and original trajectory set. Use two fixed permutations of that same 500-trajectory pool; hold pilot noise per trajectory and receive AWGN per image fixed. Evaluate WiFo and AR(4) in D17/10 dB/6 and D5/15 dB/6.
+2. Sample 12 unlabeled images from Cityscapes `train` only; freeze C48, estimate channel variance and the equal-level, relative reconstructed FPN drift after replacing one channel with its spatial mean. Predefine and evaluate both rankings, without validation-based selection.
+3. Map ranked channel values to tone pairs sorted by predicted MRT SNR. Assign all REs, invert ordering on RX with shared predicted CSI and static ranking, preserve noise in physical RE order and keep the same quantizer/padding/pilots. Compare both mappings to the verified stage-2 baseline for all eight conditions, on the original pairings.
+4. Validate the permutation with lossless and known-tone cases, replay one full baseline, verify paired budgets, and render the report including negative results. Propose disjoint calibration/dev/training/test splits and a measured-memory gate for future adapter fine-tuning; do not train or push here.
