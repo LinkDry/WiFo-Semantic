@@ -1,0 +1,18 @@
+{
+  "device": "NVIDIA GeForce RTX 5060 Ti",
+  "torch": "2.14.0+cu130",
+  "precision": "FP32, TF32 disabled",
+  "image_size": [
+    1024,
+    2048
+  ],
+  "batch_size": 1,
+  "repetitions": 16,
+  "warmup": 3,
+  "cpu_threads": 2,
+  "pilot_snr_db": 15,
+  "delay": 6,
+  "synchronization": "CUDA synchronized before/after each stage",
+  "roi": "RX includes RPN, mask heads and postprocess on GPU",
+  "excludes": "checkpoint loading, image decode/mapper, test scoring, generation of the simulated receive noise, and radio/link signaling airtime"
+}

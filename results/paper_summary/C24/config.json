@@ -1,0 +1,25 @@
+{
+  "width": 24,
+  "checkpoint_sha256": "e42252365e7c7987fc21f1d9cfe42b3ebc13273156a302844cf417208f18ed17",
+  "stage2_manifest_sha256": "a7d63301b373c496516be528161e3057067f1e60d63683947aa3d495dc2a2a48",
+  "stage3_manifest_sha256": "4a12211fe67898ad3fb42dd518d6d05d6bb303e7ef80a6ac0d82e35b4de2c356",
+  "random_priority_seeds": [
+    71,
+    83,
+    109
+  ],
+  "calibration_images": [
+    "aachen_000137_000019_leftImg8bit.png",
+    "bremen_000176_000019_leftImg8bit.png",
+    "cologne_000004_000019_leftImg8bit.png",
+    "cologne_000092_000019_leftImg8bit.png",
+    "darmstadt_000026_000019_leftImg8bit.png",
+    "darmstadt_000071_000019_leftImg8bit.png",
+    "dusseldorf_000040_000019_leftImg8bit.png",
+    "erfurt_000081_000019_leftImg8bit.png",
+    "strasbourg_000001_051317_leftImg8bit.png",
+    "stuttgart_000049_000019_leftImg8bit.png",
+    "stuttgart_000147_000019_leftImg8bit.png",
+    "tubingen_000054_000019_leftImg8bit.png"
+  ]
+}

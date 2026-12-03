@@ -1,0 +1,12 @@
+{
+  "device": "NVIDIA GeForce RTX 5060 Ti",
+  "torch": "2.14.0+cu130",
+  "checkpoint_sha256": "5681e6dfbe3ebd358b01510f476b18a25a6616dcb5b88a31595b288aeba22fce",
+  "source_sha256": {
+    "model.py": "86e70a73b923e4116b7225bac6ae4e38e0433ef06aad04c1ae47ae3775c7ca49",
+    "Embed.py": "684d8ae9fa16a69183ee2e7046b73e120fc9caf8f3a19004841565700289075b",
+    "mask_strategy.py": "f9e9733d57faf9ccde53b94f10b3ae0b3c82980c7b9914496bd5dba50c418097"
+  },
+  "allocator_cap_mib": 9216.0,
+  "prepared_forecasts_seconds": 10.232210700007272
+}

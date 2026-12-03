@@ -82,7 +82,7 @@ def receive_masks(model, inputs, rx_context, received):
     return model._postprocess(results, inputs, images.image_sizes)
 
 
-def load_som(project, checkpoint):
+def load_som(project, checkpoint, *, width=PRETRAINED_CHANNELS):
     import torch
     from detectron2.config import get_cfg
     from detectron2.modeling import build_model
@@ -91,6 +91,7 @@ def load_som(project, checkpoint):
     cfg = get_cfg()
     add_mimo_config_city(cfg)
     cfg.merge_from_file(str(project / "configs" / "MIMO" / "SoM_MIMO_Cityscapes.yaml"))
+    cfg.MODEL.MIMO.C = width
     cfg.MODEL.WEIGHTS = str(checkpoint)
     cfg.MODEL.DEVICE = "cpu"
     cfg.freeze()

@@ -1,0 +1,49 @@
+{
+  "images": [
+    "aachen_000137_000019_leftImg8bit.png",
+    "bremen_000176_000019_leftImg8bit.png",
+    "cologne_000004_000019_leftImg8bit.png",
+    "cologne_000092_000019_leftImg8bit.png",
+    "darmstadt_000026_000019_leftImg8bit.png",
+    "darmstadt_000071_000019_leftImg8bit.png",
+    "dusseldorf_000040_000019_leftImg8bit.png",
+    "erfurt_000081_000019_leftImg8bit.png",
+    "strasbourg_000001_051317_leftImg8bit.png",
+    "stuttgart_000049_000019_leftImg8bit.png",
+    "stuttgart_000147_000019_leftImg8bit.png",
+    "tubingen_000054_000019_leftImg8bit.png"
+  ],
+  "seed": 20261206,
+  "channel_order": {
+    "variance": [
+      7,
+      9,
+      10,
+      8,
+      6,
+      11,
+      1,
+      4,
+      5,
+      3,
+      2,
+      0
+    ],
+    "sensitivity": [
+      1,
+      5,
+      3,
+      0,
+      4,
+      2,
+      11,
+      9,
+      6,
+      7,
+      8,
+      10
+    ]
+  },
+  "seconds": 8.653567600005772,
+  "peak_reserved_mib": 1794.0
+}

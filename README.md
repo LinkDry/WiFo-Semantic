@@ -9,6 +9,7 @@
 - [Cityscapes × SoM-MIMO C48 正式报告](results/stage2/stage2_report.md) · [逐条件 CSV](results/stage2/02_fixed_link_cityscapes.csv) · [正式曲线](results/stage2/02_fixed_link_curves.png)
 - [阶段 3.1：跨配对复现与零训练映射报告](results/stage3/stage3_step1_report.md) · [逐条件 CSV](results/stage3/evaluations.csv) · [映射曲线](results/stage3/mapping_delta.png)
 - [阶段 3.2：随机优先级对照与轻量微调报告](results/stage3-step2/stage3_step2_report.md) · [曲线](results/stage3-step2/priority_and_alignment.png)
+- [阶段 4：论文表格与图件](results/paper_summary/paper_tables_and_figures.md) · [三档压缩率全表](results/paper_summary/compression_results.csv) · [负载–Mask AP 矢量图](results/paper_summary/fig_rate_accuracy.pdf)
 
 阶段 2 在 D5/D17 的 8 个配对条件中，WiFo Base 相对 AR(4) 均降低了 BER 和潜变量 MSE，并提高了 Mask AP/AP50；平均 Mask AP 提高 1.46 点。该结果仅对应当前固定图像–轨迹配对的单流回放，不外推到多流 MIMO 或实时传输。
 
@@ -110,3 +111,17 @@ $wifo = '<本地 WiFo v1 源码目录>'
 ```
 
 微调仅优化 CA-MCE/CA-MCD 的残差参数，使用真实预测误差驱动的硬数字链路和冻结 FPN 蒸馏。阶段 3.1 的敏感度映射固定不变。图像按城市隔离；D17 不参与训练和选模。运行输出和适配器权重留在 `runs/`；仅将汇总表、配置、报告与曲线发布到 `results/`。
+
+## 阶段 4：论文汇总
+
+复用阶段二的图像与信道绑定、阶段三的同一批无标签校准图，纯推理评估官方 C12/C24 checkpoint。C48 使用此前的 500 图正式结果。生成的 [论文表格与图件](results/paper_summary/paper_tables_and_figures.md) 区分频点重排与语义排序、通信负载与本机串行计算时延。
+
+```powershell
+$stage2Python = 'runs\stage2\venv\Scripts\python.exe'
+$assets = @('--checkpoints', '<包含三个官方 SoM-MIMO 权重的目录>', '--wifo-root', '<WiFo v1 源码目录>', '--data-root', '<QuaDRiGa 测试集目录>')
+& $stage2Python -m wifo_semantic.stage4 @assets
+& $stage2Python -m wifo_semantic.stage4_timing @assets
+& $stage2Python -m wifo_semantic.stage4_report
+```
+
+评估和计时应串行运行，避免争用 GPU。只重新排版已发布的数据时，不需要权重或数据集：`python -m wifo_semantic.stage4_report --raw results/paper_summary --output runs/rebuilt-paper`。实验目录不发布模型、原始数据、目录联接或视觉潜变量。

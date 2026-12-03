@@ -1,0 +1,5 @@
+# Stage 4: final inference experiments
+
+1. Validate each official checkpoint and preserve the Stage 2 image/CSI pairing, pilot noise, quantizer, and physical receive noise convention. Use D5/D17, Δ=6, pilot SNR 10/15 dB. Keep C48's published results; run C12/C24 with separately calibrated rankings from exactly the same twelve train-only images, three fixed random orders, and the same 500-image validation set. A Perfect result at fixed dataset/horizon does not depend on pilot SNR; run it once per new width and dataset, and label reuse.
+2. Measure parameters and batch-one wall times with synchronization and warm-up. Separate codec encode/decode, hardware-free CPU packing/reordering, and a WiFo SISO-receiver pass for a single image's CSI; label how wall time excludes scoring and radio airtime. Report offline calibration separately and distinguish added mapping bits from shared CSI, quantizer metadata and pilots.
+3. Generate reproducible phase summaries and vector PDF/300 DPI PNG figures; keep compression checkpoints, datasets, latent caches, and logs local. Verify full-RT results, timing protocol, links and unit tests before pushing to main.
