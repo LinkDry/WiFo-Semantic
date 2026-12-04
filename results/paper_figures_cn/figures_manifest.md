@@ -7,7 +7,7 @@
 | 图 | 数据与统计口径 |
 |---|---|
 | 图 2 | `results/stage2/02_fixed_link_cityscapes.csv` 的 C48 过时 CSI、AR(4)、WiFo 顺序及 Perfect CSI；`results/stage3-step2/random_control_comparison.csv` 的 FPN 敏感度。每点均为 500 张 Cityscapes 官方验证集的实例 Mask AP。Perfect CSI 虚线取同 8 条件均值 32.67，不等于无噪声链路。 |
-| 图 3 | `results/stage3-step2/random_control_comparison.csv` 和 `results/stage3-step2/adapter_evaluations.csv`，各方法均为 C48 的 8 条件等权均值。左图纵轴从 27.5 起，8/8、6/8 表示各自较前一方法提高的条件数，不是误差棒；右图箭头为 FPN → BF16 微调，特征 MSE 下降而 Mask AP −0.12 点。随机重排增益包含完整重排，不能单独归因于相邻深衰落。 |
+| 图 3 | `results/stage3-step2/random_control_comparison.csv` 和 `results/stage3-step2/adapter_evaluations.csv`，各方法均为 C48 的 8 条件等权均值。左图纵轴从 27.5 起，括号标出相对前一方法的 Mask AP 差值；右图以顺序映射为基准，分别展示特征 MSE 降幅和 Mask AP 增幅，括号标出 BF16 微调较 FPN 映射低 0.12 点。随机重排增益包含完整重排，不能单独归因于相邻深衰落。 |
 | 图 4 | `results/paper_summary/compression_results.csv`，Δ=6 的 D5/D17 × 10/15 dB 四条件等权均值。横轴仅量化载荷，不含导频和元数据；C24+FPN 相对 C48 顺序的均值差 +0.13 点，并在 3/4 匹配条件占优。 |
 | 图 5 | D17／导频 10 dB／Δ=6、C48，复用原图像–轨迹索引、预设 FPN 排名和数据噪声。四法均只显示检测置信度 ≥0.35 的实例，框虚线为行人；实例数含误检，不是单图 AP。PDF 中掩码轮廓和检测框均为矢量，仓库版不含 Cityscapes 原图像素。 |
 

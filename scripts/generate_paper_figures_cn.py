@@ -175,13 +175,13 @@ def fig3(data, output):
                  ('顺序','随机','FPN'), ('','///',''), strict=True)):
         axis.bar(position,score-27.5,bottom=27.5,width=.58,facecolor=COLORS[color] if not hatch else COLORS['tint'],
                  edgecolor=COLORS[color],hatch=hatch,linewidth=.85)
-        axis.text(position,score+.065,f'{score:.2f}',ha='center',va='bottom')
+        axis.text(position,score+.065,f'{score:.2f}',ha='center',va='bottom',color=COLORS['ink'])
         if position:
             delta = score-scores[position-1]
             height = score+.48
             axis.plot([position-1, position-1, position, position], [height-.09,height,height,height-.09],
                       color=COLORS['stale'],linewidth=.65)
-            axis.text(position-.5,height+.055,f'+{delta:.2f} 点 · {data["wins"][position-1]}/8',ha='center',va='bottom')
+            axis.text(position-.5,height+.055,f'+{delta:.2f} 点',ha='center',va='bottom',color=COLORS['ink'])
     axis.set_xticks(range(3),['顺序映射','三种子随机','FPN 映射'])
     axis.set_ylim(27.5,31.33)
     axis.set_yticks([28,29,30,31])
@@ -204,15 +204,15 @@ def fig3(data, output):
     mse_bars = axis.bar(positions-.22,mse_drop,width=.36,facecolor=COLORS['ar'],edgecolor=COLORS['wifo'],
                         hatch='///',linewidth=.65)
     ap_bars = ap_axis.bar(positions+.22,ap_gain,width=.36,color=[COLORS[key] for key in ('random','fpn','random')])
-    axis.bar_label(mse_bars,labels=[f'{value:.2f}%' for value in mse_drop],padding=2,fontsize=9)
-    ap_labels = ap_axis.bar_label(ap_bars,labels=[f'{value:+.2f} 点' for value in ap_gain],padding=2,fontsize=9)
+    axis.bar_label(mse_bars,labels=[f'{value:.2f}%' for value in mse_drop],padding=2,fontsize=9,color=COLORS['ink'])
+    ap_labels = ap_axis.bar_label(ap_bars,labels=[f'{value:+.2f} 点' for value in ap_gain],padding=2,fontsize=9,color=COLORS['ink'])
     ap_labels[0].set_position((3,8))
     left, right = positions[1:]+.22
     bracket_y = max(ap_gain[1:])+.28
     ap_axis.plot([left,left,right,right],[bracket_y-.06,bracket_y,bracket_y,bracket_y-.06],
                  color=COLORS['stale'],linewidth=.65)
     ap_axis.annotate(f'{ap_gain[2]-ap_gain[1]:+.2f} 点'.replace('-', '−'),((left+right)/2,bracket_y),
-                     xytext=(0,2),textcoords='offset points',ha='center',va='bottom',color=COLORS['stale'])
+                     xytext=(0,2),textcoords='offset points',ha='center',va='bottom',color=COLORS['ink'])
     axis.set(xlim=(-.56,2.62),ylim=(0,6.5),ylabel='特征 MSE 降幅（%）')
     ap_axis.set(ylim=(0,2.6),ylabel='Mask AP 增幅（点）')
     axis.set_yticks([0,2,4,6])
@@ -238,13 +238,11 @@ def fig4(data, output):
                for method in ('AR4','WiFo','Random','FPN')]
     reference = rows[(48,'WiFo')][1]
     axis.axhline(reference,color=COLORS['gray'],linestyle=(0,(4,3)),linewidth=.9,label='C48 顺序参照')
-    axis.text(.988,reference-.26,f'C48 顺序：{reference:.2f}',transform=axis.get_yaxis_transform(),
-              color=COLORS['stale'],ha='right',va='top',fontsize=9)
+    axis.text(.015,reference+.12,f'C48 顺序映射均值：{reference:.2f}',transform=axis.get_yaxis_transform(),
+              color=COLORS['ink'],ha='left',va='bottom',fontsize=9)
     position, value = rows[(24,'FPN')]
-    axis.annotate(f'C24 + FPN：{value:.2f}\n半载荷，{data["half_rate_wins"]}/4 条件占优',
-                  (position,value),xytext=(900000,23.87),ha='left',va='center',
-                  arrowprops={'arrowstyle':'->','color':COLORS['stale'],'linewidth':.7,'connectionstyle':'arc3,rad=-.18'},
-                  bbox={'boxstyle':'round,pad=.30','facecolor':COLORS['tint'],'edgecolor':COLORS['grid'],'linewidth':.6})
+    axis.annotate(f'{value:.2f}',(position,value),xytext=(5,5),textcoords='offset points',
+                  color=COLORS['ink'],ha='left',va='bottom')
     axis.set_xlim(270000, 1695000)
     axis.set_ylim(21,30.25)
     axis.set_yticks([22,24,26,28,30])
@@ -436,7 +434,7 @@ def write_manifest(data, selected, pool_size, args):
             '按本次版式要求去除顶/右框；期刊制图说明中的四边框要求与此不同，若编辑部要求四边框，应在终排时调整。','',
             '| 图 | 数据与统计口径 |','|---|---|',
             f'| 图 2 | `{RESULT2}` 的 C48 过时 CSI、AR(4)、WiFo 顺序及 Perfect CSI；`{RESULT3}` 的 FPN 敏感度。每点均为 500 张 Cityscapes 官方验证集的实例 Mask AP。Perfect CSI 虚线取同 8 条件均值 {data["perfect"]:.2f}，不等于无噪声链路。 |',
-            f'| 图 3 | `{RESULT3}` 和 `{ADAPTER}`，各方法均为 C48 的 8 条件等权均值。左图纵轴从 27.5 起，8/8、6/8 表示各自较前一方法提高的条件数，不是误差棒；右图箭头为 FPN → BF16 微调，特征 MSE 下降而 Mask AP −0.12 点。随机重排增益包含完整重排，不能单独归因于相邻深衰落。 |',
+            f'| 图 3 | `{RESULT3}` 和 `{ADAPTER}`，各方法均为 C48 的 8 条件等权均值。左图纵轴从 27.5 起，括号标出相对前一方法的 Mask AP 差值；右图以顺序映射为基准，分别展示特征 MSE 降幅和 Mask AP 增幅，括号标出 BF16 微调较 FPN 映射低 0.12 点。随机重排增益包含完整重排，不能单独归因于相邻深衰落。 |',
             f'| 图 4 | `{RATE}`，Δ=6 的 D5/D17 × 10/15 dB 四条件等权均值。横轴仅量化载荷，不含导频和元数据；C24+FPN 相对 C48 顺序的均值差 {data["half_rate_gap"]:+.2f} 点，并在 {data["half_rate_wins"]}/4 匹配条件占优。 |',
             '| 图 5 | D17／导频 10 dB／Δ=6、C48，复用原图像–轨迹索引、预设 FPN 排名和数据噪声。四法均只显示检测置信度 ≥0.35 的实例，框虚线为行人；实例数含误检，不是单图 AP。PDF 中掩码轮廓和检测框均为矢量，仓库版不含 Cityscapes 原图像素。 |','']
     rows += [' | '.join(f'图 {number} [{file_type.upper()}]({name}.{file_type})'
