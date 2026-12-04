@@ -13,9 +13,9 @@ from types import SimpleNamespace
 
 import matplotlib
 matplotlib.use('Agg')
-from matplotlib import font_manager as fonts, pyplot as plt, ticker
+from matplotlib import font_manager as fonts, pyplot as plt
 from matplotlib.lines import Line2D
-from matplotlib.patches import PathPatch, Rectangle
+from matplotlib.patches import Patch, PathPatch, Rectangle
 from matplotlib.path import Path as DrawPath
 import numpy as np
 
@@ -191,25 +191,40 @@ def fig3(data, output):
     axis.text(0,1.04,'(a) 映射增益拆解',transform=axis.transAxes,fontsize=9.5)
 
     axis = axes[1]
-    settings = {'sequence': ('wifo','D','顺序映射',(7,2),'left'),
-                'variance': ('random','^','方差排序',(2,8),'left'),
-                'bf16': ('random','s','BF16 微调',(-7,8),'right'),
-                'sensitivity': ('fpn','o','FPN 映射',(9,8),'left')}
-    for method, (color, marker, label, shift, align) in settings.items():
-        row = data['ablation'][method]
-        axis.plot(row['feature_mse'],row['ap'],marker=marker,color=COLORS[color],markersize=5.6,
-                  markerfacecolor='none' if method=='bf16' else COLORS[color])
-        axis.annotate(label,(row['feature_mse'],row['ap']),xytext=shift,textcoords='offset points',ha=align,va='bottom')
-    main = data['ablation']['sensitivity']
-    trained = data['ablation']['bf16']
-    axis.annotate('',(trained['feature_mse'],trained['ap']),(main['feature_mse'],main['ap']),
-                  arrowprops={'arrowstyle':'->','color':COLORS['stale'],'linewidth':.75,'shrinkA':4,'shrinkB':4})
-    axis.text((main['feature_mse']+trained['feature_mse'])/2,29.99,
-              f'{trained["ap"]-main["ap"]:+.2f} 点'.replace('-', '−'),ha='center',color=COLORS['stale'])
-    axis.set(xlim=(.1471,.1583),ylim=(28.40,30.89),xlabel='视觉特征 MSE',ylabel='Mask AP')
-    axis.set_xticks([.148,.150,.152,.154,.156,.158])
-    axis.xaxis.set_major_formatter(ticker.FormatStrFormatter('%.3f'))
-    axis.set_yticks([28.5,29,29.5,30,30.5])
+    bounds = axis.get_position()
+    ap_axis = axis.twinx()
+    axis.set_position([bounds.x0,bounds.y0,.916-bounds.x0,bounds.height])
+    ap_axis.spines[['top','right','left','bottom']].set_visible(False)
+    methods = ('variance','sensitivity','bf16')
+    baseline = data['ablation']['sequence']
+    rows = [data['ablation'][method] for method in methods]
+    mse_drop = [100*(baseline['feature_mse']-row['feature_mse'])/baseline['feature_mse'] for row in rows]
+    ap_gain = [row['ap']-baseline['ap'] for row in rows]
+    positions = np.arange(len(methods))
+    mse_bars = axis.bar(positions-.22,mse_drop,width=.36,facecolor=COLORS['ar'],edgecolor=COLORS['wifo'],
+                        hatch='///',linewidth=.65)
+    ap_bars = ap_axis.bar(positions+.22,ap_gain,width=.36,color=[COLORS[key] for key in ('random','fpn','random')])
+    axis.bar_label(mse_bars,labels=[f'{value:.2f}%' for value in mse_drop],padding=2,fontsize=9)
+    ap_labels = ap_axis.bar_label(ap_bars,labels=[f'{value:+.2f} 点' for value in ap_gain],padding=2,fontsize=9)
+    ap_labels[0].set_position((3,8))
+    left, right = positions[1:]+.22
+    bracket_y = max(ap_gain[1:])+.28
+    ap_axis.plot([left,left,right,right],[bracket_y-.06,bracket_y,bracket_y,bracket_y-.06],
+                 color=COLORS['stale'],linewidth=.65)
+    ap_axis.annotate(f'{ap_gain[2]-ap_gain[1]:+.2f} 点'.replace('-', '−'),((left+right)/2,bracket_y),
+                     xytext=(0,2),textcoords='offset points',ha='center',va='bottom',color=COLORS['stale'])
+    axis.set(xlim=(-.56,2.62),ylim=(0,6.5),ylabel='特征 MSE 降幅（%）')
+    ap_axis.set(ylim=(0,2.6),ylabel='Mask AP 增幅（点）')
+    axis.set_yticks([0,2,4,6])
+    ap_axis.set_yticks([0,.8,1.6,2.4],['0','0.8','1.6','2.4'])
+    axis.set_xticks(positions,['方差排序','FPN 映射','BF16 微调'])
+    axis.set_xlabel('相对 WiFo 顺序映射',fontsize=9)
+    ap_axis.tick_params(direction='out',length=3,width=.6)
+    ap_axis.yaxis.labelpad = 3
+    axis.legend(handles=[Patch(facecolor=COLORS['ar'],edgecolor=COLORS['wifo'],hatch='///',label='MSE 降幅'),
+                         Patch(facecolor=COLORS['random'],label='AP 增幅')],loc='upper center',ncols=2,
+                frameon=True,facecolor=COLORS['tint'],edgecolor=COLORS['grid'],columnspacing=.85,handlelength=1.1,
+                borderpad=.3)
     axis.text(0,1.04,'(b) 特征误差与任务精度',transform=axis.transAxes,fontsize=9.5)
     grid(axis)
     save(figure, output, NAMES[1])
