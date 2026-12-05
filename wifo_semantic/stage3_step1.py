@@ -51,13 +51,11 @@ def calibration_records(root, count):
     return [{"file_name": str(train[index]), "height": 1024, "width": 2048} for index in sorted(chosen)]
 
 
-def rank_channels(cfg, model, records, output):
+def calibration_scores(cfg, model, records):
     import torch
     from detectron2.data import DatasetMapper
 
     mapper = DatasetMapper(cfg, is_train=False)
-    before = perf_counter()
-    torch.cuda.reset_peak_memory_stats(0)
     variances, drift = [], []
     with torch.inference_mode():
         for index, record in enumerate(records):
@@ -76,8 +74,16 @@ def rank_channels(cfg, model, records, output):
                 perturbed[:, channel] = latent[:, channel]
             drift.append(torch.stack(errors).cpu().numpy())
             print(f"Unlabeled calibration: {index+1}/{len(records)}", flush=True)
-    scores = {"variance": np.mean(variances, axis=0, dtype=np.float64),
-              "sensitivity": np.mean(drift, axis=0, dtype=np.float64)}
+    return dict(variance=np.asarray(variances), sensitivity=np.asarray(drift))
+
+
+def rank_channels(cfg, model, records, output):
+    import torch
+
+    before = perf_counter()
+    torch.cuda.reset_peak_memory_stats(0)
+    scores = {name: values.mean(axis=0, dtype=np.float64)
+              for name, values in calibration_scores(cfg, model, records).items()}
     if any(not np.isfinite(values).all() for values in scores.values()):
         raise ValueError("nonfinite channel importance")
     ordering = {name: np.argsort(-values, kind="stable").tolist() for name, values in scores.items()}

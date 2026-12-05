@@ -10,7 +10,7 @@ from time import perf_counter
 
 import numpy as np
 
-from .overnight import DATASETS, VARIANCE, forecast_wifo, load_official, unit_noise, write_csv
+from .overnight import DATASETS, DATA_SNR, VARIANCE, forecast_wifo, load_official, unit_noise, write_csv
 from .predictors import ar_forecast, persistence
 from .stage2_baseband import link, ofdm_symbols, quantize
 from .stage2_vision import CITYSCAPES_CLASSES, cityscapes_evaluation_context, cityscapes_records
@@ -41,9 +41,9 @@ def predictions(dataset, frames, pilot_snr, model):
             "WiFo": forecast_wifo(model, pilots, horizon), "Perfect": frames[:, past.shape[1]:]}
 
 
-def noise_for_image(image, size, carriers):
+def noise_for_image(image, size, carriers, *, data_snr_db=DATA_SNR):
     rng = np.random.default_rng(np.random.SeedSequence([SEED, 2, image]))
-    return unit_noise(rng, (1, ofdm_symbols(size, carriers), carriers)) * np.float32(np.sqrt(VARIANCE))
+    return unit_noise(rng, (1, ofdm_symbols(size, carriers), carriers)) * np.float32(10**(-data_snr_db/20))
 
 
 def budget(dataset):
@@ -176,7 +176,8 @@ def prepare_latents(cfg, model, records, output):
     return np.load(path, mmap_mode="r", allow_pickle=False)
 
 
-def evaluate_case(cfg, model, records, root, actual=None, forecast=None, *, latents=None, mapping=None, alignment=None):
+def evaluate_case(cfg, model, records, root, actual=None, forecast=None, *, latents=None, mapping=None, alignment=None,
+                  data_snr_db=DATA_SNR):
     from types import SimpleNamespace
     import torch
     from detectron2.data import DatasetMapper, MetadataCatalog
@@ -218,7 +219,7 @@ def evaluate_case(cfg, model, records, root, actual=None, forecast=None, *, late
                 if actual is None:
                     received = quantize(values)[1]
                 else:
-                    noise = noise_for_image(index, values.shape[1], actual.shape[1])
+                    noise = noise_for_image(index, values.shape[1], actual.shape[1], data_snr_db=data_snr_db)
                     predicted = forecast[index:index+1]
                     if alignment is None:
                         sent = values

@@ -29,3 +29,9 @@
 ```
 
 仅重画图 2–4 可加 `--quantitative-only`（此模式不覆盖已存在的完整清单）。原图、标注、模型和缓存不进入发布目录。
+
+## 阶段 5 补充图
+
+- 图 6：[PNG](fig6_data_snr_robustness.png) / [PDF](fig6_data_snr_robustness.pdf)。来源：`../stage5_enhancements/data_snr_summary.csv`，固定 C48/D17/Δ=6/导频 10 dB，500 图；15 dB 复用锁定记录，其余数据 SNR 实测，随机重排取三个完整种子结果的算术平均。
+- 图 7：[PNG](fig7_calibration_stability_and_distribution.png) / [PDF](fig7_calibration_stability_and_distribution.pdf)。来源：`../stage5_enhancements/channel_sensitivity.csv` 和 `calibration_stability.csv`；48 通道按默认敏感度降序，12 图附近的附加标记表示三次单独重抽。
+- 仅重绘这两图：`python scripts/generate_stage5_figures.py --source results/stage5_enhancements`。不需要权重、原图或缓存。

@@ -125,3 +125,15 @@ $assets = @('--checkpoints', '<包含三个官方 SoM-MIMO 权重的目录>', '-
 ```
 
 评估和计时应串行运行，避免争用 GPU。只重新排版已发布的数据时，不需要权重或数据集：`python -m wifo_semantic.stage4_report --raw results/paper_summary --output runs/rebuilt-paper`。实验目录不发布模型、原始数据、目录联接或视觉潜变量。
+
+## 阶段 5：论文增强实验
+
+纯推理复用阶段二 C48 潜变量、固定图像–轨迹配对和本地官方权重。以 D17、Δ=6、导频 10 dB 为锚点，扫描数据 SNR、检验无标签标定规模和随机抽样、对比频点对内高低位次序。详见[完整指标与图件](results/stage5_enhancements/stage5_report.md)。
+
+```powershell
+$stage2Python = 'runs\stage2\venv\Scripts\python.exe'
+& $stage2Python -m wifo_semantic.stage5  # 如本地路径不同，见 --help
+& $stage2Python scripts/generate_stage5_figures.py
+```
+
+每次完整评估即时保存到忽略目录 `runs/stage5/`，输入清单一致时可续跑。仅重绘已归档的结果时，使用 `--source results/stage5_enhancements`，无需权重或数据集。
